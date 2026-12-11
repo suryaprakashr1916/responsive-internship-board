@@ -1,3 +1,4 @@
+
 /* Browser code for the internship board. filter.js is loaded first and gives us window.Board. */
 'use strict';
 
@@ -17,14 +18,23 @@ let lastOpener = null;
 
 async function loadInternships() {
   showState('loading');
+
   try {
-    const response = await fetch('data/internships.json');
+    // JSON file is in the repository root
+    const response = await fetch('./internships.json');
+
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
     const body = await response.json();
-    if (!Array.isArray(body.internships)) throw new Error('Invalid internship data');
+
+    if (!Array.isArray(body.internships)) {
+      throw new Error('Invalid internship data');
+    }
+
     all = body.internships;
     fillDomainOptions(all);
     update();
+
   } catch (error) {
     console.error('Could not load internships:', error.message);
     showState('error');
@@ -32,9 +42,14 @@ async function loadInternships() {
 }
 
 function fillDomainOptions(list) {
-  const existing = new Set([...els.domain.options].map(option => option.value));
+  const existing = new Set(
+    [...els.domain.options].map(option => option.value)
+  );
+
   for (const domain of Board.uniqueValues(list, 'domain')) {
-    if (!existing.has(domain)) els.domain.add(new Option(domain, domain));
+    if (!existing.has(domain)) {
+      els.domain.add(new Option(domain, domain));
+    }
   }
 }
 
@@ -48,14 +63,16 @@ function currentFilters() {
 
 function update() {
   const shown = Board.filterInternships(all, currentFilters());
+
   els.count.textContent = Board.countLabel(shown.length);
-  if (shown.length === 0) showState('empty');
-  else {
+
+  if (shown.length === 0) {
+    showState('empty');
+  } else {
     showState(null);
     render(shown);
   }
 }
-
 
 function showState(state) {
   els.state.hidden = state === null;
@@ -67,7 +84,6 @@ function showState(state) {
 
   els.state.replaceChildren();
 
-  // Clear old internship cards when showing a message
   if (state) {
     els.list.replaceChildren();
   }
@@ -85,7 +101,6 @@ function showState(state) {
 
   } else if (state === 'empty') {
     message.textContent = 'No internships match. ';
-
     button.textContent = 'Clear filters';
 
     button.addEventListener('click', () => {
@@ -99,7 +114,6 @@ function showState(state) {
 
   } else if (state === 'error') {
     message.textContent = 'We could not load internships. ';
-
     button.textContent = 'Retry';
 
     button.addEventListener('click', loadInternships);
@@ -109,19 +123,26 @@ function showState(state) {
   }
 }
 
-
 function formatDate(value) {
   if (!value) return 'Not specified';
+
   const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric', month: 'short', year: 'numeric'
-  }).format(date);
+
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      }).format(date);
 }
 
 function render(list) {
   els.list.replaceChildren();
+
   for (const internship of list) {
     const fragment = els.template.content.cloneNode(true);
+
     const card = fragment.querySelector('.card');
     const title = fragment.querySelector('.card-title');
     const domain = fragment.querySelector('.card-domain');
@@ -136,8 +157,12 @@ function render(list) {
     domain.textContent = internship.domain || 'Other';
     mode.textContent = internship.mode || 'Mode not specified';
     location.textContent = internship.location || 'Location not specified';
-    openings.textContent = `${internship.openings ?? 0} opening${internship.openings === 1 ? '' : 's'}`;
+
+    openings.textContent =
+      `${internship.openings ?? 0} opening${internship.openings === 1 ? '' : 's'}`;
+
     applyBy.textContent = `Apply by ${formatDate(internship.apply_by)}`;
+
     title.id = `title-${internship.id}`;
     detailsButton.setAttribute('aria-describedby', title.id);
 
@@ -148,7 +173,10 @@ function render(list) {
       skills.append(chip);
     }
 
-    detailsButton.addEventListener('click', () => openDetails(internship, detailsButton));
+    detailsButton.addEventListener('click', () => {
+      openDetails(internship, detailsButton);
+    });
+
     card.dataset.id = internship.id || '';
     els.list.append(fragment);
   }
@@ -156,16 +184,39 @@ function render(list) {
 
 function openDetails(internship, opener) {
   lastOpener = opener;
-  document.getElementById('details-title').textContent = internship.title || 'Internship details';
-  document.getElementById('details-domain').textContent = internship.domain || 'Not specified';
-  document.getElementById('details-mode').textContent = internship.mode || 'Not specified';
-  document.getElementById('details-location').textContent = internship.location || 'Not specified';
-  document.getElementById('details-team').textContent = internship.team || 'Not specified';
-  document.getElementById('details-duration').textContent = internship.duration_weeks ? `${internship.duration_weeks} weeks` : 'Not specified';
-  document.getElementById('details-summary').textContent = internship.summary || 'No description available.';
-  document.getElementById('details-skills').textContent = (internship.skills || []).join(', ') || 'Not specified';
-  document.getElementById('details-openings').textContent = String(internship.openings ?? 0);
-  document.getElementById('details-apply-by').textContent = formatDate(internship.apply_by);
+
+  document.getElementById('details-title').textContent =
+    internship.title || 'Internship details';
+
+  document.getElementById('details-domain').textContent =
+    internship.domain || 'Not specified';
+
+  document.getElementById('details-mode').textContent =
+    internship.mode || 'Not specified';
+
+  document.getElementById('details-location').textContent =
+    internship.location || 'Not specified';
+
+  document.getElementById('details-team').textContent =
+    internship.team || 'Not specified';
+
+  document.getElementById('details-duration').textContent =
+    internship.duration_weeks
+      ? `${internship.duration_weeks} weeks`
+      : 'Not specified';
+
+  document.getElementById('details-summary').textContent =
+    internship.summary || 'No description available.';
+
+  document.getElementById('details-skills').textContent =
+    (internship.skills || []).join(', ') || 'Not specified';
+
+  document.getElementById('details-openings').textContent =
+    String(internship.openings ?? 0);
+
+  document.getElementById('details-apply-by').textContent =
+    formatDate(internship.apply_by);
+
   els.dialog.showModal();
   document.getElementById('close-details').focus();
 }
@@ -173,9 +224,15 @@ function openDetails(internship, opener) {
 els.form.addEventListener('submit', event => event.preventDefault());
 els.q.addEventListener('input', update);
 els.form.addEventListener('change', update);
-document.getElementById('close-details').addEventListener('click', () => els.dialog.close());
+
+document.getElementById('close-details').addEventListener('click', () => {
+  els.dialog.close();
+});
+
 els.dialog.addEventListener('close', () => {
-  if (lastOpener && document.contains(lastOpener)) lastOpener.focus();
+  if (lastOpener && document.contains(lastOpener)) {
+    lastOpener.focus();
+  }
 });
 
 loadInternships();
