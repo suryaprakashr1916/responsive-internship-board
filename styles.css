@@ -1,0 +1,87 @@
+/* Internship board styles. Mobile first: the base rules are for 360 px; media queries add columns. */
+:root {
+  --ink: #1f2430;
+  --muted: #5b6475;
+  --line: #d9dde5;
+  --paper: #ffffff;
+  --wash: #f5f6f9;
+  --brand: #0b6e4f;        /* 6.3:1 on white: fine for text and buttons */
+  --brand-ink: #ffffff;
+  --focus: #1d4ed8;
+  --radius: 10px;
+  --space: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--wash);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+img { max-width: 100%; height: auto; }
+
+/* Visible focus for keyboard users on every interactive element. */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: var(--space); top: var(--space); background: var(--paper); padding: 8px 12px; z-index: 10; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; padding: var(--space); }
+.org { margin: 0; color: var(--brand); font-weight: 600; }
+h1 { margin: 4px 0 8px; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; }
+.lead { margin: 0; color: var(--muted); max-width: 60ch; }
+
+.filters { display: grid; gap: var(--space); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space); }
+.field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; }
+label, legend { font-weight: 600; }
+input[type="search"], select { font: inherit; padding: 10px 12px; border: 1px solid #8a93a6; border-radius: 8px; width: 100%; min-height: 44px; }
+
+.count { color: var(--muted); margin: var(--space) 0 8px; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space); }
+
+/* TODO: style .card (background, border, padding, radius) and the skill chips.
+   TODO: at 768 px use two columns, at 1024 px three (grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) is one way).
+   TODO: the mode radios can sit in one row from 768 px.
+   TODO: .state for loading, empty and error messages, with a visible Retry or Clear filters button.
+   TODO: style the dialog and its ::backdrop; keep it inside the screen at 360 px.
+   TODO: @media (prefers-reduced-motion: reduce) { switch off any transitions you add }
+   Check: at 360 px nothing may scroll sideways (long skills and long titles must wrap). */
+
+/* Completed internship cards and interaction states. */
+.filters fieldset label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.filters input[type="radio"] { width: 16px; height: 16px; accent-color: var(--brand); }
+.card { min-width: 0; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.card h3 { margin: 0; font-size: 1.2rem; }
+.card p { margin: 0; color: var(--muted); }
+.card-domain { color: var(--brand) !important; font-weight: 700; font-size: .9rem; }
+.card-skills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.skill-chip { background: #e8f3ee; color: #14543f; border-radius: 999px; padding: 4px 10px; font-size: .875rem; overflow-wrap: anywhere; }
+.card-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .9rem; margin-top: auto; }
+.details-btn, .close-btn, .state button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: var(--brand); color: var(--brand-ink); padding: 10px 14px; min-height: 44px; cursor: pointer; }
+.details-btn { align-self: flex-start; }
+.state { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 12px 0; }
+.state p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#details { width: min(620px, calc(100% - 24px)); max-height: min(85vh, 760px); overflow: auto; border: 1px solid var(--line); border-radius: 14px; padding: 24px; color: var(--ink); }
+#details::backdrop { background: rgb(15 23 42 / 55%); }
+.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.dialog-header h2 { margin: 0 0 16px; overflow-wrap: anywhere; }
+.details-grid { display: grid; grid-template-columns: minmax(100px, 140px) 1fr; gap: 8px 16px; }
+.details-grid dt { font-weight: 700; }
+.details-grid dd { margin: 0; overflow-wrap: anywhere; }
+#details h3 { margin-bottom: 4px; }
+#details p { overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .filters fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+  .filters fieldset legend { width: 100%; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  #details { padding: 16px; }
+  .dialog-header { flex-direction: column; }
+  .details-grid { grid-template-columns: 1fr; gap: 2px; }
+  .details-grid dd { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
